@@ -1,14 +1,16 @@
 {% extends "base.html" %}
 {% block title %}Registration Search{% endblock %}
+{% block crumbs %} &gt; Registrations &gt; Registration Search{% endblock %}
 {% block content %}
 {% set rid = fid() %}{% set nid = fid() %}
 <div class="panel">
   <div class="panel-title">Registration Search</div>
+  <p class="intro">Enter an External Reference or part of the company name. Wildcards are not supported.</p>
   <form method="get" action="/registrations">
     <table class="form">
       <tr><td class="lbl"><label for="{{ rid }}">External Reference</label></td><td><input id="{{ rid }}" name="ref" value="{{ ref }}" class="txt"></td></tr>
       <tr><td class="lbl"><label for="{{ nid }}">Company Name</label></td><td><input id="{{ nid }}" name="name" value="{{ name }}" class="txt"></td></tr>
-      <tr><td></td><td><input type="submit" value="Search" class="btn"></td></tr>
+      <tr><td></td><td class="actions"><input type="submit" value="Search" class="btn primary"> <a href="/registrations" class="btn-link">Clear</a></td></tr>
     </table>
   </form>
 </div>
@@ -19,7 +21,7 @@
     <thead><tr><th>Registration No.</th><th>Company Name</th><th>External Ref.</th><th>Status</th><th></th></tr></thead>
     <tbody>
     {% for r in results %}
-      <tr><td>{{ r.erp_number }}</td><td>{{ r.name_en }}</td><td>{{ r.external_ref or '' }}</td><td>{{ r.status }}</td><td><a href="/registrations/{{ r.id }}">Open</a></td></tr>
+      <tr><td>{{ r.erp_number }}</td><td>{{ r.name_en }}</td><td>{{ r.external_ref or '' }}</td><td><span class="st st-{{ r.status|lower|replace(' ', '-') }}">{{ r.status }}</span></td><td><a href="/registrations/{{ r.id }}">Open</a></td></tr>
     {% else %}
       <tr><td colspan="5" class="empty">No matching records found.</td></tr>
     {% endfor %}

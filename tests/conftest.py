@@ -57,7 +57,8 @@ async def db(pool: Pool) -> Pool:
     """A clean database (registered names from migrations are kept)."""
     async with pool.connection() as conn:
         await conn.execute(
-            "TRUNCATE applications, shareholders, documents, jobs, robot_checkpoints, robot_steps, audit_events CASCADE"
+            "TRUNCATE applications, shareholders, documents, jobs, robot_checkpoints, robot_steps,"
+            " robot_workers, audit_events CASCADE"
         )
     return pool
 

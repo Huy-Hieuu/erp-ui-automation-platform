@@ -9,7 +9,7 @@ from collections.abc import Mapping
 from dataclasses import dataclass
 
 from playwright.async_api import Error as PlaywrightError
-from playwright.async_api import Page
+from playwright.async_api import Locator, Page
 from playwright.async_api import TimeoutError as PlaywrightTimeout
 
 from core.logging import redact_text
@@ -157,15 +157,35 @@ class ErpClient:
         ]
         return ErpRecord(erp_id, fields, shareholders)
 
+    def _pii_mask(self) -> Locator:
+        return self.page.locator(screens.PII_SELECTOR)
+
     async def screenshot(self, path: str) -> None:
         """Full-page screenshot with every data-bearing element masked (no PII leaves the browser)."""
-        mask = self.page.locator("input:not([type=submit]), textarea, select, td")
         try:
             await self.page.screenshot(
-                path=path, full_page=True, mask=[mask], mask_color="#334155", timeout=5000
+                path=path,
+                full_page=True,
+                mask=[self._pii_mask()],
+                mask_color="#334155",
+                timeout=5000,
             )
         except PlaywrightError as exc:
             log.warning("screenshot failed: %s", type(exc).__name__)
+
+    async def frame(self) -> bytes | None:
+        """Viewport JPEG for the live operations view, masked like failure screenshots."""
+        try:
+            return await self.page.screenshot(
+                type="jpeg",
+                quality=72,
+                mask=[self._pii_mask()],
+                mask_color="#a9b8cc",
+                timeout=3000,
+            )
+        except PlaywrightError as exc:
+            log.debug("frame capture failed: %s", type(exc).__name__)
+            return None
 
     @staticmethod
     def describe(exc: BaseException) -> str:

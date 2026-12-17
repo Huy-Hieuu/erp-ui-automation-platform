@@ -4,8 +4,24 @@
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#f7f7f8" />
+    <meta name="theme-color" content="#f2f4f6" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#091017" media="(prefers-color-scheme: dark)" />
     <title>Registry Desk</title>
+    <script>
+      // Apply the saved or system theme before first paint.
+      ;(function () {
+        var theme = null
+        try {
+          theme = localStorage.getItem('registry-desk-theme')
+        } catch (e) {}
+        var params = new URLSearchParams(location.search)
+        if (params.get('theme') === 'dark' || params.get('theme') === 'light') theme = params.get('theme')
+        if (theme !== 'dark' && theme !== 'light') {
+          theme = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
+        }
+        document.documentElement.dataset.theme = theme
+      })()
+    </script>
   </head>
   <body>
     <div id="root"></div>

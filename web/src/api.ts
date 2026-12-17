@@ -17,16 +17,12 @@ export type FieldSource = 'mrz' | 'viz' | 'azure'
 export type OcrProvider = 'tesseract' | 'azure'
 export type JobStatus = 'queued' | 'running' | 'succeeded' | 'failed' | 'dead'
 export type JobKind = 'erp.register_application' | 'erp.record_decision'
-export type StepName =
-  | 'login'
-  | 'find_existing'
-  | 'create'
-  | 'fill'
-  | 'save'
-  | 'read_back'
-  | 'verify'
-  | 'relogin'
-  | 'retry'
+/**
+ * Robot step names: find_existing, create, create:check, read_back, correct, shareholder_N,
+ * shareholder_N:check, set_status, set_status:check, verify, plus the recovery markers relogin and
+ * retry. `:check` steps look for a write that may already have happened before repeating it.
+ */
+export type StepName = string
 export type StepOutcome = 'ok' | 'retry' | 'error' | 'skipped'
 export type DecisionKind = 'approve' | 'reject'
 
@@ -102,6 +98,8 @@ export interface PassportUpload {
 
 // Applications
 
+export type RuleCounts = Record<Severity, number>
+
 export interface ApplicationSummary {
   id: string
   reference: string
@@ -110,6 +108,7 @@ export interface ApplicationSummary {
   status: ApplicationStatus
   shareholder_count: number
   worst_severity: Severity | null
+  rule_counts: RuleCounts
   min_confidence: number | null
   recommendation: Recommendation | null
   erp_number: string | null
@@ -289,6 +288,123 @@ export interface JobList {
   stats: Record<JobStatus, number>
 }
 
+// Overview
+
+export interface DailyPoint {
+  day: string
+  submitted: number
+  entered: number
+  approved: number
+  rejected: number
+  jobs_clean: number
+  jobs_recovered: number
+  jobs_failed: number
+}
+
+export interface OverviewKpis {
+  submitted: number
+  awaiting_decision: number
+  approved: number
+  rejected: number
+  median_entry_seconds: number | null
+  jobs_succeeded: number
+  jobs_failed: number
+  relogins: number
+  retries: number
+  resumed: number
+  read_backs: number
+}
+
+export interface ActivityItem {
+  id: number
+  at: string
+  actor: string
+  action: string
+  details: Record<string, unknown>
+  application_id: string | null
+  reference: string | null
+  company_name_en: string | null
+}
+
+export interface Overview {
+  days: number
+  daily: DailyPoint[]
+  kpis: OverviewKpis
+  status_counts: Partial<Record<ApplicationStatus, number>>
+  rules: Partial<Record<RuleCategory, RuleCounts>>
+  top_issues: { code: string; category: RuleCategory; severity: Severity; n: number }[]
+  /** Field confidence counts: bin 0 is below 0.50, bins 1-10 are 0.05 wide up to 1.00. */
+  ocr: { bins: number[]; documents: number; mean_confidence: number | null; mrz_valid: number }
+  activity: ActivityItem[]
+}
+
+// Robots
+
+export interface RobotStep {
+  job_id: number
+  attempt: number
+  step: StepName
+  outcome: StepOutcome
+  detail: string
+  duration_ms: number
+  worker: string
+  at: string
+}
+
+export interface RobotJobRef {
+  id: number
+  kind: JobKind
+  status: JobStatus
+  attempts: number
+  application_id: string
+  reference: string
+  company_name_en: string
+  created_at: string
+  finished_at: string | null
+}
+
+export interface RobotWorker {
+  name: string
+  online: boolean
+  busy: boolean
+  heartbeat_at: string | null
+  frame_at: string | null
+  frame_step: string | null
+  job: RobotJobRef | null
+  steps: RobotStep[]
+  stats: { jobs: number; steps: number; recoveries: number; relogins: number; last_step_at: string | null }
+}
+
+export interface TimelineStep {
+  id: number
+  worker: string
+  job_id: number
+  attempt: number
+  step: StepName
+  outcome: StepOutcome
+  duration_ms: number
+  /** When the step finished; it started `duration_ms` earlier. */
+  at: string
+}
+
+export interface RobotPool {
+  workers: RobotWorker[]
+  timeline: {
+    end: string | null
+    minutes: number
+    steps: TimelineStep[]
+    jobs: Record<string, { reference: string; kind: JobKind; status: JobStatus; application_id: string }>
+  }
+  stats: Record<JobStatus, number>
+}
+
+export interface PassportSample {
+  file: string
+  name: string
+  scenario: string
+  nationality: string
+}
+
 // Transport
 
 export class ApiError extends Error {
@@ -379,6 +495,18 @@ export const api = {
     }),
 
   listJobs: (limit: number, signal?: AbortSignal) => request<JobList>(`/jobs?limit=${limit}`, { signal }),
+
+  overview: (days: number, signal?: AbortSignal) => request<Overview>(`/overview?days=${days}`, { signal }),
+
+  robots: (signal?: AbortSignal) => request<RobotPool>('/robots', { signal }),
+
+  /** `version` busts the browser cache whenever the worker publishes a new frame. */
+  robotFrameUrl: (worker: string, version: string) =>
+    `/api/robots/${encodeURIComponent(worker)}/frame?v=${encodeURIComponent(version)}`,
+
+  passportSamples: (signal?: AbortSignal) => request<PassportSample[]>('/documents/samples', { signal }),
+
+  passportSampleUrl: (file: string) => `/api/documents/samples/${encodeURIComponent(file)}`,
 
   retryJob: (id: number) => request<{ status: JobStatus }>(`/jobs/${id}/retry`, { method: 'POST' }),
 }

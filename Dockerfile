@@ -17,7 +17,7 @@ RUN useradd --create-home --uid 10001 app
 
 FROM base AS api
 RUN apt-get update \
-    && apt-get install -y --no-install-recommends tesseract-ocr \
+    && apt-get install -y --no-install-recommends tesseract-ocr fonts-dejavu-core \
     && rm -rf /var/lib/apt/lists/*
 COPY core core
 COPY db db

@@ -57,6 +57,18 @@ class JobContext:
                 ),
             )
 
+    async def save_frame(self, step: str, frame: bytes | None) -> None:
+        """Publish the worker's latest (masked) screen for the live operations view."""
+        async with self.pool.connection() as conn:
+            await conn.execute(
+                "INSERT INTO robot_workers (worker, job_id, frame, frame_step, frame_at)"
+                " VALUES (%s, %s, %s, %s, now())"
+                " ON CONFLICT (worker) DO UPDATE SET job_id = EXCLUDED.job_id,"
+                " frame = COALESCE(EXCLUDED.frame, robot_workers.frame),"
+                " frame_step = EXCLUDED.frame_step, frame_at = now(), heartbeat_at = now()",
+                (self.worker, self.job.id, frame, step),
+            )
+
     async def checkpoint(self) -> tuple[str, dict[str, Any]]:
         async with self.pool.connection() as conn:
             row = await (

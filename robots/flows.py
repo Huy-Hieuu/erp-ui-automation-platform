@@ -55,6 +55,14 @@ class Robot:
         finally:
             if self.erp.relogins > relogins:
                 await self.ctx.trace("relogin", "ok", "session had expired, signed in again")
+            await self._publish_frame(name)
+
+    async def _publish_frame(self, step: str) -> None:
+        # The live view is cosmetic: a lost frame must never fail or mask a job outcome.
+        try:
+            await self.ctx.save_frame(step, await self.erp.frame())
+        except Exception as exc:
+            log.warning("could not publish robot frame: %s", type(exc).__name__)
 
     async def ensure[T](
         self,

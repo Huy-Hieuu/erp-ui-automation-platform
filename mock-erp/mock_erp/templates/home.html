@@ -1,21 +1,47 @@
 {% extends "base.html" %}
 {% block title %}Home{% endblock %}
 {% block content %}
-<div class="panel">
-  <div class="panel-title">Welcome, {{ user }}</div>
-  <p>Select an option from the main menu. Records saved after 18:00 are processed in the overnight batch.</p>
-</div>
-<div class="panel">
-  <div class="panel-title">Recently Modified Registrations</div>
-  <table class="grid" aria-label="Recent Registrations">
-    <thead><tr><th>Registration No.</th><th>Company Name</th><th>Status</th><th>Last Modified</th></tr></thead>
-    <tbody>
-    {% for r in recent %}
-      <tr><td><a href="/registrations/{{ r.id }}">{{ r.erp_number }}</a></td><td>{{ r.name_en }}</td><td>{{ r.status }}</td><td>{{ r.updated_at }}</td></tr>
-    {% else %}
-      <tr><td colspan="4" class="empty">No records.</td></tr>
-    {% endfor %}
-    </tbody>
-  </table>
+<div class="cols">
+  <div class="col-main">
+    <div class="panel">
+      <div class="panel-title">Welcome, {{ user }}</div>
+      <p>Select an option from the main menu. Records saved after 18:00 are processed in the overnight batch.</p>
+      <div class="tray">
+        {% for status, count in tray.items() %}
+        <div class="tray-cell st-{{ status|lower|replace(' ', '-') }}"><b>{{ count }}</b><span>{{ status }}</span></div>
+        {% endfor %}
+      </div>
+    </div>
+    <div class="panel">
+      <div class="panel-title">Recently Modified Registrations</div>
+      <table class="grid" aria-label="Recent Registrations">
+        <thead><tr><th>Registration No.</th><th>Company Name</th><th>Status</th><th>Last Modified</th></tr></thead>
+        <tbody>
+        {% for r in recent %}
+          <tr><td><a href="/registrations/{{ r.id }}">{{ r.erp_number }}</a></td><td>{{ r.name_en }}</td><td><span class="st st-{{ r.status|lower|replace(' ', '-') }}">{{ r.status }}</span></td><td>{{ stamp(r.updated_at) }}</td></tr>
+        {% else %}
+          <tr><td colspan="4" class="empty">No records.</td></tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <div class="col-side">
+    <div class="panel notices">
+      <div class="panel-title">System Notices</div>
+      <ul>
+        <li><b>Scheduled maintenance</b> Saturday 22:00 to Sunday 02:00. Save your work before 21:45.</li>
+        <li><b>Activity codes</b> 6419 and 6612 now require external approval before a licence is issued.</li>
+        <li><b>Reminder</b> Do not use the browser Back button after saving a form.</li>
+      </ul>
+    </div>
+    <div class="panel">
+      <div class="panel-title">Quick Links</div>
+      <ul class="links">
+        <li><a href="/registrations/new">Register a new company</a></li>
+        <li><a href="/registrations">Find a registration</a></li>
+      </ul>
+    </div>
+  </div>
 </div>
 {% endblock %}

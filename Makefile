@@ -8,7 +8,7 @@ up: ## Build and start the whole stack
 	$(COMPOSE) up -d --build --wait
 
 demo: up ## Start the stack, submit sample applications and run them end to end
-	$(COMPOSE) exec api python -m scripts.demo
+	$(COMPOSE) exec -e ERP_BASE_URL=http://mock-erp:8100 api python -m scripts.demo
 
 down: ## Stop the stack and delete its data
 	$(COMPOSE) down -v

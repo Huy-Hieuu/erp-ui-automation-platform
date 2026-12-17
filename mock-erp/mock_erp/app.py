@@ -76,6 +76,29 @@ class Session:
     form_tokens: set[str] = field(default_factory=set)
 
 
+class LegacyShareholder(BaseModel):
+    full_name: str
+    nationality: str
+    passport_no: str
+    date_of_birth: str  # ISO
+    share_pct: str
+
+
+class LegacyRecord(BaseModel):
+    """A historical registration back-filled for demos (test hook only)."""
+
+    external_ref: str
+    name_en: str
+    name_ar: str | None = None
+    legal_form: str
+    activity_codes: list[str]
+    capital: str
+    status: str
+    remarks: str = ""
+    at: datetime
+    shareholders: list[LegacyShareholder]
+
+
 class ChaosUpdate(BaseModel):
     model_config = {"extra": "forbid"}
     latency_ms_min: int | None = None
@@ -102,6 +125,11 @@ def _fmt_date(iso: str) -> str:
     return datetime.strptime(iso, "%Y-%m-%d").strftime("%d/%m/%Y")
 
 
+def _fmt_stamp(iso: str) -> str:
+    """Timestamps the way the ERP prints them: 17/12/2026 13:36."""
+    return datetime.fromisoformat(iso).strftime("%d/%m/%Y %H:%M")
+
+
 _NAME_EN = re.compile(r"^[A-Za-z0-9 &.,'()-]+$")
 _ARABIC = re.compile(r"[\u0600-\u06FF]")
 
@@ -113,7 +141,7 @@ def create_app(db_path: Path | None = None, *, test_hooks: bool | None = None) -
     sessions: dict[str, Session] = {}
     hooks = test_hooks if test_hooks is not None else os.environ.get("ERP_TEST_HOOKS", "1") == "1"
     templates = Jinja2Templates(directory=HERE / "templates")
-    templates.env.globals.update(fid=_fid, F=F, money=_fmt_money, date=_fmt_date)
+    templates.env.globals.update(fid=_fid, F=F, money=_fmt_money, date=_fmt_date, stamp=_fmt_stamp)
     app.mount("/static", StaticFiles(directory=HERE / "static"), name="static")
     app.state.store = store
     app.state.chaos = chaos
@@ -252,8 +280,9 @@ def create_app(db_path: Path | None = None, *, test_hooks: bool | None = None) -
     async def home(request: Request) -> Response:
         if not (sess := current_session(request)):
             return to_login(request, expired=COOKIE in request.cookies)
-        recent = store.search()[:8]
-        return render(request, "home.html", sess, recent=recent)
+        records = store.search()
+        tray = {status: sum(1 for r in records if r.status == status) for status in STATUSES}
+        return render(request, "home.html", sess, recent=records[:8], tray=tray)
 
     @app.get("/registrations")
     async def search(request: Request, ref: str = "", name: str = "") -> Response:
@@ -568,6 +597,27 @@ def create_app(db_path: Path | None = None, *, test_hooks: bool | None = None) -
             for key in Chaos.model_fields:
                 setattr(chaos, key, getattr(fresh, key))
             return {"ok": True}
+
+        @app.post("/__test/import")
+        async def import_records(records: list[LegacyRecord]) -> list[dict[str, str]]:
+            imported = []
+            for r in records:
+                reg = store.import_legacy(
+                    {
+                        "external_ref": r.external_ref,
+                        "name_en": r.name_en,
+                        "name_ar": r.name_ar or "",
+                        "legal_form": r.legal_form,
+                        "activity_codes": ",".join(r.activity_codes),
+                        "capital": r.capital,
+                    },
+                    r.status,
+                    r.remarks,
+                    r.at.isoformat(timespec="seconds"),
+                    [s.model_dump() for s in r.shareholders],
+                )
+                imported.append({"external_ref": r.external_ref, "erp_number": reg.erp_number})
+            return imported
 
         @app.get("/__test/registrations")
         async def dump() -> JSONResponse:

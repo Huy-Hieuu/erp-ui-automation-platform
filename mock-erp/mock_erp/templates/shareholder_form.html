@@ -1,6 +1,7 @@
 {% extends "base.html" %}
 {% from "macros.html" import errors_summary, text, token %}
 {% block title %}Add Shareholder{% endblock %}
+{% block crumbs %} &gt; <a href="/registrations">Registrations</a> &gt; <a href="/registrations/{{ reg.id }}">{{ reg.erp_number }}</a> &gt; Add Shareholder{% endblock %}
 {% block content %}
 <div class="panel">
   <div class="panel-title">Add Shareholder - {{ reg.erp_number }}</div>
@@ -8,12 +9,12 @@
   <form method="post">
     {{ token(form_token) }}
     <table class="form">
-      {{ text("Full Name", "full_name", values) }}
-      {{ text("Nationality", "nationality", values, maxlength=3, hint="3-letter code") }}
-      {{ text("Passport No.", "passport_no", values, maxlength=9) }}
-      {{ text("Date of Birth", "date_of_birth", values, hint="DD/MM/YYYY") }}
-      {{ text("Share (%)", "share_pct", values) }}
-      <tr><td></td><td><input type="submit" value="Add" class="btn"> <a href="/registrations/{{ reg.id }}">Cancel</a></td></tr>
+      {{ text("Full Name", "full_name", values, required=True) }}
+      {{ text("Nationality", "nationality", values, maxlength=3, hint="3-letter code", required=True) }}
+      {{ text("Passport No.", "passport_no", values, maxlength=9, required=True) }}
+      {{ text("Date of Birth", "date_of_birth", values, hint="DD/MM/YYYY", required=True) }}
+      {{ text("Share (%)", "share_pct", values, required=True) }}
+      <tr><td></td><td class="actions"><input type="submit" value="Add" class="btn primary"> <a href="/registrations/{{ reg.id }}">Cancel</a></td></tr>
     </table>
   </form>
 </div>

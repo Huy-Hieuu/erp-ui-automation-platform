@@ -1,13 +1,15 @@
 {% extends "base.html" %}
 {% block title %}{{ reg.erp_number }}{% endblock %}
+{% block crumbs %} &gt; <a href="/registrations">Registrations</a> &gt; {{ reg.erp_number }}{% endblock %}
 {% block content %}
 {% if saved %}<div class="banner ok" role="status">Record saved successfully.</div>{% endif %}
 <div class="panel">
   <div class="panel-title">Registration {{ reg.erp_number }}</div>
   <div class="toolbar">
-    <a href="/registrations/{{ reg.id }}/edit">Edit</a> |
-    <a href="/registrations/{{ reg.id }}/shareholders/new">Add Shareholder</a> |
-    <a href="/registrations/{{ reg.id }}/status">Change Status</a>
+    <a href="/registrations/{{ reg.id }}/edit" class="tool"><span class="ico ico-edit" aria-hidden="true"></span>Edit</a>
+    <a href="/registrations/{{ reg.id }}/shareholders/new" class="tool"><span class="ico ico-add" aria-hidden="true"></span>Add Shareholder</a>
+    <a href="/registrations/{{ reg.id }}/status" class="tool"><span class="ico ico-status" aria-hidden="true"></span>Change Status</a>
+    <span class="tool off"><span class="ico ico-print" aria-hidden="true"></span>Print Certificate</span>
   </div>
   <table class="detail" aria-label="Registration Details">
     <tr><th scope="row">Registration No.</th><td>{{ reg.erp_number }}</td></tr>
@@ -17,9 +19,9 @@
     <tr><th scope="row">Activity Codes</th><td>{{ reg.activity_codes|join(', ') }}</td></tr>
     <tr><th scope="row">Share Capital</th><td>{{ money(reg.capital) }}</td></tr>
     <tr><th scope="row">External Reference</th><td>{{ reg.external_ref or '' }}</td></tr>
-    <tr><th scope="row">Status</th><td>{{ reg.status }}</td></tr>
+    <tr><th scope="row">Status</th><td><span class="st st-{{ reg.status|lower|replace(' ', '-') }}">{{ reg.status }}</span></td></tr>
     <tr><th scope="row">Remarks</th><td>{{ reg.remarks }}</td></tr>
-    <tr><th scope="row">Created</th><td>{{ reg.created_at }}</td></tr>
+    <tr><th scope="row">Created</th><td>{{ stamp(reg.created_at) }}</td></tr>
   </table>
 </div>
 <div class="panel">
