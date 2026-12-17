@@ -1,0 +1,89 @@
+.chip {
+  --chip-bg: var(--gray-100);
+  --chip-fg: var(--gray-700);
+  --chip-dot: var(--gray-400);
+  --chip-border: var(--gray-200);
+
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 24px;
+  padding: 0 9px;
+  border: 1px solid var(--chip-border);
+  border-radius: var(--radius-full);
+  background: var(--chip-bg);
+  color: var(--chip-fg);
+  font-size: var(--text-xs);
+  font-weight: 500;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.chip-sm {
+  height: 20px;
+  padding: 0 7px;
+  gap: 5px;
+  font-size: var(--text-2xs);
+}
+
+.chip-dot {
+  width: 6px;
+  height: 6px;
+  flex: none;
+  border-radius: 50%;
+  background: var(--chip-dot);
+}
+
+.chip-dot.is-live {
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--chip-dot) 22%, transparent);
+  animation: pulse 1.4s ease-in-out infinite;
+}
+
+.chip-accent {
+  --chip-bg: var(--accent-50);
+  --chip-fg: var(--accent-700);
+  --chip-dot: var(--accent-500);
+  --chip-border: var(--accent-100);
+}
+
+.chip-blue {
+  --chip-bg: var(--blue-50);
+  --chip-fg: var(--blue-700);
+  --chip-dot: var(--blue-500);
+  --chip-border: var(--blue-100);
+}
+
+.chip-violet {
+  --chip-bg: var(--violet-50);
+  --chip-fg: var(--violet-700);
+  --chip-dot: var(--violet-500);
+  --chip-border: var(--violet-100);
+}
+
+.chip-green {
+  --chip-bg: var(--green-50);
+  --chip-fg: var(--green-700);
+  --chip-dot: var(--green-500);
+  --chip-border: var(--green-100);
+}
+
+.chip-amber {
+  --chip-bg: var(--amber-50);
+  --chip-fg: var(--amber-700);
+  --chip-dot: var(--amber-500);
+  --chip-border: var(--amber-100);
+}
+
+.chip-orange {
+  --chip-bg: var(--orange-50);
+  --chip-fg: var(--orange-700);
+  --chip-dot: var(--orange-500);
+  --chip-border: var(--orange-100);
+}
+
+.chip-red {
+  --chip-bg: var(--red-50);
+  --chip-fg: var(--red-700);
+  --chip-dot: var(--red-500);
+  --chip-border: var(--red-100);
+}

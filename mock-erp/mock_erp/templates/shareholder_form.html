@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% from "macros.html" import errors_summary, text, token %}
+{% block title %}Add Shareholder{% endblock %}
+{% block content %}
+<div class="panel">
+  <div class="panel-title">Add Shareholder - {{ reg.erp_number }}</div>
+  {{ errors_summary(errors) }}
+  <form method="post">
+    {{ token(form_token) }}
+    <table class="form">
+      {{ text("Full Name", "full_name", values) }}
+      {{ text("Nationality", "nationality", values, maxlength=3, hint="3-letter code") }}
+      {{ text("Passport No.", "passport_no", values, maxlength=9) }}
+      {{ text("Date of Birth", "date_of_birth", values, hint="DD/MM/YYYY") }}
+      {{ text("Share (%)", "share_pct", values) }}
+      <tr><td></td><td><input type="submit" value="Add" class="btn"> <a href="/registrations/{{ reg.id }}">Cancel</a></td></tr>
+    </table>
+  </form>
+</div>
+{% endblock %}

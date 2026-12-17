@@ -1,0 +1,104 @@
+name: deploy
+
+on:
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: GitHub environment to deploy (holds the Azure variables and secrets)
+        type: environment
+        required: true
+      imageTag:
+        description: Image tag to build and deploy (defaults to the commit SHA)
+        type: string
+        required: false
+        default: ""
+
+permissions:
+  id-token: write
+  contents: read
+
+concurrency:
+  group: deploy-${{ inputs.environment }}
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment: ${{ inputs.environment }}
+    env:
+      IMAGE_TAG: ${{ inputs.imageTag || github.sha }}
+      ACR_NAME: ${{ vars.AZURE_ACR_NAME }}
+      RESOURCE_GROUP: ${{ vars.AZURE_RESOURCE_GROUP }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Azure login (OIDC)
+        uses: azure/login@v2
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+
+      - name: Log in to ACR
+        run: az acr login --name "$ACR_NAME"
+
+      - uses: docker/setup-buildx-action@v3
+
+      - name: Build and push api
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: Dockerfile
+          target: api
+          push: true
+          tags: ${{ env.ACR_NAME }}.azurecr.io/erp-automation/api:${{ env.IMAGE_TAG }}
+          cache-from: type=gha,scope=api
+          cache-to: type=gha,mode=max,scope=api
+
+      - name: Build and push robots
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: Dockerfile
+          target: robots
+          push: true
+          tags: ${{ env.ACR_NAME }}.azurecr.io/erp-automation/robots:${{ env.IMAGE_TAG }}
+          cache-from: type=gha,scope=robots
+          cache-to: type=gha,mode=max,scope=robots
+
+      - name: Build and push web
+        uses: docker/build-push-action@v6
+        with:
+          context: web
+          file: web/Dockerfile
+          push: true
+          tags: ${{ env.ACR_NAME }}.azurecr.io/erp-automation/web:${{ env.IMAGE_TAG }}
+          cache-from: type=gha,scope=web
+          cache-to: type=gha,mode=max,scope=web
+
+      - name: Deploy Bicep
+        env:
+          POSTGRES_ADMIN_PASSWORD: ${{ secrets.POSTGRES_ADMIN_PASSWORD }}
+          ERP_BASE_URL: ${{ vars.ERP_BASE_URL }}
+          LLM_PROVIDER: ${{ vars.LLM_PROVIDER || 'fake' }}
+          FOUNDRY_ENDPOINT: ${{ vars.AZURE_FOUNDRY_ENDPOINT }}
+          FOUNDRY_DEPLOYMENT: ${{ vars.AZURE_FOUNDRY_DEPLOYMENT || 'claude-sonnet-4-5' }}
+          AZURE_DI_ENDPOINT: ${{ vars.AZURE_DI_ENDPOINT }}
+          ROBOT_CONCURRENCY: ${{ vars.ROBOT_CONCURRENCY || '3' }}
+        run: |
+          az deployment group create \
+            --name "erp-automation-${GITHUB_RUN_ID}" \
+            --resource-group "$RESOURCE_GROUP" \
+            --template-file infra/main.bicep \
+            --parameters \
+              imageTag="$IMAGE_TAG" \
+              acrName="$ACR_NAME" \
+              postgresAdminPassword="$POSTGRES_ADMIN_PASSWORD" \
+              erpBaseUrl="$ERP_BASE_URL" \
+              llmProvider="$LLM_PROVIDER" \
+              foundryEndpoint="$FOUNDRY_ENDPOINT" \
+              foundryDeployment="$FOUNDRY_DEPLOYMENT" \
+              azureDiEndpoint="$AZURE_DI_ENDPOINT" \
+              robotConcurrency="$ROBOT_CONCURRENCY" \
+            --query properties.outputs \
+            --output json

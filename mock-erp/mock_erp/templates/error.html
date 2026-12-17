@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}{{ title }}{% endblock %}
+{% block content %}
+<div class="panel error-page">
+  <div class="panel-title">{{ title }}</div>
+  <p class="error-message">{{ message }}</p>
+  <p><a href="javascript:history.back()">Back</a> | <a href="/home">Home</a></p>
+</div>
+{% endblock %}

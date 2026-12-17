@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}Sign In{% endblock %}
+{% block content %}
+{% set uid = fid() %}{% set pid = fid() %}
+<div class="panel login">
+  <div class="panel-title">Sign In</div>
+  {% if expired %}<div class="banner warn" role="status">Your session has expired. Please sign in again.</div>{% endif %}
+  {% if error %}<div class="validation-summary" role="alert">{{ error }}</div>{% endif %}
+  <form method="post" action="/login">
+    <input type="hidden" name="next" value="{{ next }}">
+    <table class="form">
+      <tr><td class="lbl"><label for="{{ uid }}">User ID</label></td><td><input id="{{ uid }}" name="txtUserId" class="txt" autocomplete="off"></td></tr>
+      <tr><td class="lbl"><label for="{{ pid }}">Password</label></td><td><input id="{{ pid }}" name="txtPassword" type="password" class="txt"></td></tr>
+      <tr><td></td><td><input type="submit" value="Sign In" class="btn"></td></tr>
+    </table>
+  </form>
+  <p class="small">Unauthorised access is prohibited. All activity is logged.</p>
+</div>
+{% endblock %}

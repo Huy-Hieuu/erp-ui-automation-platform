@@ -1,0 +1,113 @@
+.severity-icon {
+  display: inline-flex;
+  flex: none;
+}
+
+.severity-pass {
+  color: var(--green-500);
+}
+
+.severity-warn {
+  color: var(--amber-500);
+}
+
+.severity-fail {
+  color: var(--red-500);
+}
+
+.rule-results {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+}
+
+.rule-summary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.rule-count {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-full);
+  background: var(--surface-muted);
+  color: var(--text-secondary);
+  font-size: var(--text-xs);
+  font-weight: 500;
+}
+
+.rule-group-title {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin-bottom: var(--space-2);
+  color: var(--text-secondary);
+  font-size: var(--text-xs);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.rule-group-count {
+  margin-left: auto;
+  color: var(--text-subtle);
+  font-weight: 500;
+}
+
+.rule-list {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius);
+}
+
+.rule-item {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  padding: 10px var(--space-3);
+  border-top: 1px solid var(--border-subtle);
+  background: var(--surface);
+}
+
+.rule-item:first-child {
+  border-top: 0;
+}
+
+.rule-item .severity-icon {
+  margin-top: 2px;
+}
+
+.rule-item[data-severity='fail'] {
+  background: color-mix(in srgb, var(--red-50) 65%, var(--surface));
+}
+
+.rule-item[data-severity='warn'] {
+  background: color-mix(in srgb, var(--amber-50) 65%, var(--surface));
+}
+
+.rule-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.rule-message {
+  font-size: var(--text-sm);
+}
+
+.rule-code {
+  color: var(--text-muted);
+  font-size: var(--text-2xs);
+}
+
+.rule-empty {
+  color: var(--text-muted);
+  font-size: var(--text-sm);
+}

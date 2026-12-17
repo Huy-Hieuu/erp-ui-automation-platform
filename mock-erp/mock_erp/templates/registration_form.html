@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% from "macros.html" import errors_summary, text, token %}
+{% block title %}{{ 'Edit' if reg else 'New' }} Registration{% endblock %}
+{% block content %}
+<div class="panel">
+  <div class="panel-title">{% if reg %}Edit Registration {{ reg.erp_number }}{% else %}New Registration{% endif %}</div>
+  {{ errors_summary(errors) }}
+  <form method="post">
+    {{ token(form_token) }}
+    <table class="form">
+      {{ text("Company Name (English)", "name_en", values, hint="max. 60 characters") }}
+      {{ text("Company Name (Arabic)", "name_ar", values, dir="rtl") }}
+      {% set lid = fid() %}
+      <tr>
+        <td class="lbl"><label for="{{ lid }}">Legal Form</label></td>
+        <td>
+          <select id="{{ lid }}" name="{{ F['legal_form'] }}" class="txt">
+            <option value="">-- Select --</option>
+            {% for code, label in legal_forms.items() %}
+              <option value="{{ code }}" {% if values.get('legal_form') == code %}selected{% endif %}>{{ code }} - {{ label }}</option>
+            {% endfor %}
+          </select>
+        </td>
+      </tr>
+      {{ text("Activity Codes", "activity_codes", values, hint="comma separated, e.g. 4711,5229") }}
+      {{ text("Share Capital", "capital", values, hint="numbers only, no separators") }}
+      {{ text("External Reference", "external_ref", values, maxlength=20) }}
+      <tr><td></td><td><input type="submit" value="Save" class="btn"> <a href="{{ '/registrations/%d' % reg.id if reg else '/home' }}">Cancel</a></td></tr>
+    </table>
+  </form>
+</div>
+{% endblock %}
