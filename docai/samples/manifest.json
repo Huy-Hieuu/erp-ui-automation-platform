@@ -1,0 +1,74 @@
+[
+  {
+    "file": "passport_01_clean.png",
+    "scenario": "clean",
+    "surname": "HADDAD",
+    "given_names": "AMIRA NOUR",
+    "passport_number": "X1234567",
+    "nationality": "UTO",
+    "issuing_country": "UTO",
+    "date_of_birth": "1990-04-12",
+    "sex": "F",
+    "expiry_date": "2031-02-01"
+  },
+  {
+    "file": "passport_02_clean.png",
+    "scenario": "clean",
+    "surname": "EL MANSOURI",
+    "given_names": "YOUSSEF KARIM",
+    "passport_number": "ZE7046183",
+    "nationality": "ZZE",
+    "issuing_country": "ZZE",
+    "date_of_birth": "1985-11-03",
+    "sex": "M",
+    "expiry_date": "2029-08-19"
+  },
+  {
+    "file": "passport_03_clean.png",
+    "scenario": "clean",
+    "surname": "LINDQVIST",
+    "given_names": "SOFIA MEI",
+    "passport_number": "M58214906",
+    "nationality": "ZZM",
+    "issuing_country": "ZZM",
+    "date_of_birth": "1978-06-27",
+    "sex": "F",
+    "expiry_date": "2033-12-05"
+  },
+  {
+    "file": "passport_04_expiring_soon.png",
+    "scenario": "expiring_soon",
+    "surname": "BENALI",
+    "given_names": "OMAR FAROUK",
+    "passport_number": "X7731052",
+    "nationality": "UTO",
+    "issuing_country": "UTO",
+    "date_of_birth": "1972-01-30",
+    "sex": "M",
+    "expiry_date": "2027-02-15"
+  },
+  {
+    "file": "passport_05_minor.png",
+    "scenario": "minor",
+    "surname": "OSEI",
+    "given_names": "ZAINAB AMA",
+    "passport_number": "X9045528",
+    "nationality": "UTO",
+    "issuing_country": "UTO",
+    "date_of_birth": "2010-03-09",
+    "sex": "F",
+    "expiry_date": "2029-05-20"
+  },
+  {
+    "file": "passport_06_bad_check_digit.png",
+    "scenario": "bad_check_digit",
+    "surname": "KHALIL",
+    "given_names": "TARIQ SAMI",
+    "passport_number": "ZE3316794",
+    "nationality": "ZZE",
+    "issuing_country": "ZZE",
+    "date_of_birth": "1995-09-14",
+    "sex": "M",
+    "expiry_date": "2030-10-01"
+  }
+]

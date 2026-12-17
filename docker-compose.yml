@@ -1,0 +1,73 @@
+name: erp-automation
+
+x-db-url: &db-url postgresql://erp:erp@postgres:5432/erp_automation
+
+services:
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: erp
+      POSTGRES_PASSWORD: erp
+      POSTGRES_DB: erp_automation
+    ports: ["5433:5432"]
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U erp -d erp_automation"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+  mock-erp:
+    build: { context: ., target: mock-erp }
+    environment:
+      ERP_SESSION_TTL_SECONDS: ${ERP_SESSION_TTL_SECONDS:-45}
+      ERP_LATENCY_MS_MIN: ${ERP_LATENCY_MS_MIN:-150}
+      ERP_LATENCY_MS_MAX: ${ERP_LATENCY_MS_MAX:-900}
+      ERP_RANDOM_FAILURE_RATE: ${ERP_RANDOM_FAILURE_RATE:-0.08}
+      ERP_RANDOM_SLOW_COMMIT_RATE: ${ERP_RANDOM_SLOW_COMMIT_RATE:-0.05}
+      ERP_RANDOM_EXPIRE_RATE: ${ERP_RANDOM_EXPIRE_RATE:-0.03}
+      ERP_SLOW_COMMIT_MS: "12000"
+    ports: ["8100:8100"]
+    volumes: [erpdata:/app/data]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8100/login')"]
+      interval: 3s
+      retries: 20
+
+  api:
+    build: { context: ., target: api }
+    environment:
+      DATABASE_URL: *db-url
+      LLM_PROVIDER: ${LLM_PROVIDER:-fake}
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      AZURE_DI_ENDPOINT: ${AZURE_DI_ENDPOINT:-}
+      AZURE_DI_KEY: ${AZURE_DI_KEY:-}
+      LOG_FORMAT: json
+    ports: ["8000:8000"]
+    depends_on:
+      postgres: { condition: service_healthy }
+
+  robots:
+    build: { context: ., target: robots }
+    environment:
+      DATABASE_URL: *db-url
+      ERP_BASE_URL: http://mock-erp:8100
+      ERP_USERNAME: robot
+      ERP_PASSWORD: robot-demo-password
+      ROBOT_CONCURRENCY: ${ROBOT_CONCURRENCY:-4}
+      ROBOT_NAME_PREFIX: robot
+      LOG_FORMAT: json
+    volumes: [./artifacts:/app/artifacts]
+    depends_on:
+      api: { condition: service_healthy }
+      mock-erp: { condition: service_healthy }
+
+  web:
+    build: { context: web }
+    ports: ["8080:80"]
+    depends_on:
+      api: { condition: service_healthy }
+
+volumes:
+  pgdata:
+  erpdata:

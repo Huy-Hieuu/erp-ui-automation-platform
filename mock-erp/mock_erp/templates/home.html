@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}Home{% endblock %}
+{% block content %}
+<div class="panel">
+  <div class="panel-title">Welcome, {{ user }}</div>
+  <p>Select an option from the main menu. Records saved after 18:00 are processed in the overnight batch.</p>
+</div>
+<div class="panel">
+  <div class="panel-title">Recently Modified Registrations</div>
+  <table class="grid" aria-label="Recent Registrations">
+    <thead><tr><th>Registration No.</th><th>Company Name</th><th>Status</th><th>Last Modified</th></tr></thead>
+    <tbody>
+    {% for r in recent %}
+      <tr><td><a href="/registrations/{{ r.id }}">{{ r.erp_number }}</a></td><td>{{ r.name_en }}</td><td>{{ r.status }}</td><td>{{ r.updated_at }}</td></tr>
+    {% else %}
+      <tr><td colspan="4" class="empty">No records.</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

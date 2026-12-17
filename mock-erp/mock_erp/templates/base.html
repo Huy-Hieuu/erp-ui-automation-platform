@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>{% block title %}CorpReg{% endblock %} - CorpReg Enterprise 4.2</title>
+<link rel="stylesheet" href="/static/erp.css">
+</head>
+<body>
+<table class="shell" cellspacing="0" cellpadding="0">
+  <tr>
+    <td colspan="2" class="topbar">
+      <span class="brand">CorpReg Enterprise 4.2</span>
+      <span class="subtitle">Registry Management System</span>
+      {% if user %}<span class="who">User: <b>{{ user }}</b> | <a href="/logout">Sign out</a></span>{% endif %}
+    </td>
+  </tr>
+  <tr>
+    {% if user %}
+    <td class="nav">
+      <div class="navhead">Main Menu</div>
+      <a href="/home">Home</a>
+      <a href="/registrations">Registration Search</a>
+      <a href="/registrations/new">New Registration</a>
+      <div class="navhead">Reports</div>
+      <span class="disabled">Daily Register</span>
+      <span class="disabled">Fee Collection</span>
+    </td>
+    {% endif %}
+    <td class="content">
+      {% block content %}{% endblock %}
+    </td>
+  </tr>
+  <tr><td colspan="2" class="footer">CorpReg Enterprise 4.2.17 (build 2011.08) | Best viewed in 1024x768</td></tr>
+</table>
+</body>
+</html>

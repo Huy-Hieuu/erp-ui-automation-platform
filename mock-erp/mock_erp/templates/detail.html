@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}{{ reg.erp_number }}{% endblock %}
+{% block content %}
+{% if saved %}<div class="banner ok" role="status">Record saved successfully.</div>{% endif %}
+<div class="panel">
+  <div class="panel-title">Registration {{ reg.erp_number }}</div>
+  <div class="toolbar">
+    <a href="/registrations/{{ reg.id }}/edit">Edit</a> |
+    <a href="/registrations/{{ reg.id }}/shareholders/new">Add Shareholder</a> |
+    <a href="/registrations/{{ reg.id }}/status">Change Status</a>
+  </div>
+  <table class="detail" aria-label="Registration Details">
+    <tr><th scope="row">Registration No.</th><td>{{ reg.erp_number }}</td></tr>
+    <tr><th scope="row">Company Name (English)</th><td>{{ reg.name_en }}</td></tr>
+    <tr><th scope="row">Company Name (Arabic)</th><td dir="rtl">{{ reg.name_ar or '' }}</td></tr>
+    <tr><th scope="row">Legal Form</th><td>{{ legal_forms[reg.legal_form] }}</td></tr>
+    <tr><th scope="row">Activity Codes</th><td>{{ reg.activity_codes|join(', ') }}</td></tr>
+    <tr><th scope="row">Share Capital</th><td>{{ money(reg.capital) }}</td></tr>
+    <tr><th scope="row">External Reference</th><td>{{ reg.external_ref or '' }}</td></tr>
+    <tr><th scope="row">Status</th><td>{{ reg.status }}</td></tr>
+    <tr><th scope="row">Remarks</th><td>{{ reg.remarks }}</td></tr>
+    <tr><th scope="row">Created</th><td>{{ reg.created_at }}</td></tr>
+  </table>
+</div>
+<div class="panel">
+  <div class="panel-title">Shareholders</div>
+  <table class="grid" aria-label="Shareholders">
+    <thead><tr><th>#</th><th>Full Name</th><th>Nationality</th><th>Passport No.</th><th>Date of Birth</th><th>Share (%)</th></tr></thead>
+    <tbody>
+    {% for s in reg.shareholders %}
+      <tr><td>{{ loop.index }}</td><td>{{ s.full_name }}</td><td>{{ s.nationality }}</td><td>{{ s.passport_no }}</td><td>{{ date(s.date_of_birth) }}</td><td>{{ s.share_pct }}</td></tr>
+    {% else %}
+      <tr><td colspan="6" class="empty">No shareholders recorded.</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

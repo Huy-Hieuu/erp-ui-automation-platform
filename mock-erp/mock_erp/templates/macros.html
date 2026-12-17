@@ -1,0 +1,22 @@
+{% macro errors_summary(errors) %}
+{% if errors %}
+<div class="validation-summary" role="alert">
+  <b>Please correct the following errors:</b>
+  <ul>{% for e in errors %}<li>{{ e }}</li>{% endfor %}</ul>
+</div>
+{% endif %}
+{% endmacro %}
+
+{% macro text(label, key, values, maxlength=None, dir=None, hint=None) %}
+{% set id = fid() %}
+<tr>
+  <td class="lbl"><label for="{{ id }}">{{ label }}</label></td>
+  <td>
+    <input type="text" id="{{ id }}" name="{{ F[key] }}" value="{{ values.get(key, '') }}"
+      {% if maxlength %}maxlength="{{ maxlength }}"{% endif %} {% if dir %}dir="{{ dir }}"{% endif %} class="txt">
+    {% if hint %}<span class="hint">{{ hint }}</span>{% endif %}
+  </td>
+</tr>
+{% endmacro %}
+
+{% macro token(form_token) %}<input type="hidden" name="{{ F['token'] }}" value="{{ form_token }}">{% endmacro %}

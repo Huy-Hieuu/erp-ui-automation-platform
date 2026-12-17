@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% from "macros.html" import errors_summary, token %}
+{% block title %}Change Status{% endblock %}
+{% block content %}
+{% set sid = fid() %}{% set rid = fid() %}
+<div class="panel">
+  <div class="panel-title">Change Status - {{ reg.erp_number }} (current: {{ reg.status }})</div>
+  {{ errors_summary(errors) }}
+  <form method="post">
+    {{ token(form_token) }}
+    <table class="form">
+      <tr>
+        <td class="lbl"><label for="{{ sid }}">New Status</label></td>
+        <td><select id="{{ sid }}" name="{{ F['status'] }}" class="txt">
+          <option value="">-- Select --</option>
+          {% for s in statuses %}<option {% if values.get('status') == s %}selected{% endif %}>{{ s }}</option>{% endfor %}
+        </select></td>
+      </tr>
+      <tr>
+        <td class="lbl"><label for="{{ rid }}">Remarks</label></td>
+        <td><textarea id="{{ rid }}" name="{{ F['remarks'] }}" rows="4" cols="50">{{ values.get('remarks', '') }}</textarea></td>
+      </tr>
+      <tr><td></td><td><input type="submit" value="Update Status" class="btn"> <a href="/registrations/{{ reg.id }}">Cancel</a></td></tr>
+    </table>
+  </form>
+</div>
+{% endblock %}
