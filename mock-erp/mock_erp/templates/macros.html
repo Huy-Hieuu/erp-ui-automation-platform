@@ -7,10 +7,10 @@
 {% endif %}
 {% endmacro %}
 
-{% macro text(label, key, values, maxlength=None, dir=None, hint=None) %}
+{% macro text(label, key, values, maxlength=None, dir=None, hint=None, required=False) %}
 {% set id = fid() %}
 <tr>
-  <td class="lbl"><label for="{{ id }}">{{ label }}</label></td>
+  <td class="lbl"><label for="{{ id }}">{{ label }}</label>{% if required %}<span class="req" aria-hidden="true">*</span>{% endif %}</td>
   <td>
     <input type="text" id="{{ id }}" name="{{ F[key] }}" value="{{ values.get(key, '') }}"
       {% if maxlength %}maxlength="{{ maxlength }}"{% endif %} {% if dir %}dir="{{ dir }}"{% endif %} class="txt">
@@ -18,5 +18,7 @@
   </td>
 </tr>
 {% endmacro %}
+
+{% macro section(title) %}<tr><td colspan="2" class="section">{{ title }}</td></tr>{% endmacro %}
 
 {% macro token(form_token) %}<input type="hidden" name="{{ F['token'] }}" value="{{ form_token }}">{% endmacro %}

@@ -44,6 +44,10 @@ ADD_SHAREHOLDER_BUTTON = "Add"
 NEW_STATUS = "New Status"
 UPDATE_STATUS_BUTTON = "Update Status"
 
+# What a screenshot must hide: every form control and every cell of a data table. Field labels,
+# menus and page titles stay visible, so a masked frame still shows where the robot is.
+PII_SELECTOR = "input:not([type=submit]):not([type=hidden]), textarea, select, table[aria-label] td"
+
 # Error pages are recognised by their title, not their HTTP status (proxies rewrite those).
 TRANSIENT_ERROR_TITLES = ("System Error", "Page Expired")
 

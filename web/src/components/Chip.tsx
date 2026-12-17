@@ -16,7 +16,7 @@ interface ChipProps {
 export function Chip({ tone = 'neutral', dot = false, live = false, size = 'md', title, children }: ChipProps) {
   return (
     <span className={`chip chip-${tone} chip-${size}`} title={title}>
-      {dot && <span className={live ? 'chip-dot is-live' : 'chip-dot'} aria-hidden="true" />}
+      {dot && <span className={live ? 'dot is-live' : 'dot'} aria-hidden="true" />}
       {children}
     </span>
   )

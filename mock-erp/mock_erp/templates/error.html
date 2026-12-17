@@ -3,7 +3,13 @@
 {% block content %}
 <div class="panel error-page">
   <div class="panel-title">{{ title }}</div>
-  <p class="error-message">{{ message }}</p>
-  <p><a href="javascript:history.back()">Back</a> | <a href="/home">Home</a></p>
+  <div class="error-body">
+    <span class="error-icon" aria-hidden="true">!</span>
+    <div>
+      <p class="error-message">{{ message }}</p>
+      <p class="small">If the problem persists, contact the IT Helpdesk on extension 4400 and quote the error code.</p>
+      <p><a href="javascript:history.back()">Back</a> | <a href="/home">Home</a></p>
+    </div>
+  </div>
 </div>
 {% endblock %}

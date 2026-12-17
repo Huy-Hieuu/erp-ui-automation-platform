@@ -1,0 +1,183 @@
+.chart {
+  position: relative;
+  min-width: 0;
+}
+
+.chart-canvas {
+  position: relative;
+  width: 100%;
+}
+
+.chart svg {
+  overflow: visible;
+}
+
+.chart-grid line {
+  stroke: var(--chart-grid);
+  stroke-width: 1;
+  shape-rendering: crispEdges;
+}
+
+.chart-grid text,
+.chart-x {
+  fill: var(--subtle);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
+
+.chart-col .chart-seg {
+  transition: opacity 160ms var(--ease);
+}
+
+.chart-col.is-dim .chart-seg {
+  opacity: 0.4;
+}
+
+.chart-hit {
+  fill: transparent;
+  cursor: default;
+}
+
+.chart-marker line {
+  stroke: var(--muted);
+  stroke-width: 1;
+  stroke-dasharray: 3 3;
+}
+
+.chart-marker text {
+  fill: var(--muted);
+  font-size: 11px;
+  font-weight: 550;
+}
+
+.chart-break path {
+  stroke: var(--surface);
+  stroke-width: 3;
+}
+
+.chart-break text {
+  fill: var(--text-2);
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.chart-line polyline {
+  stroke-width: 2;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+
+.chart-line circle {
+  fill: var(--surface);
+  stroke: currentColor;
+  stroke-width: 2;
+  pointer-events: none;
+}
+
+.chart-tip {
+  position: absolute;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 150px;
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  box-shadow: var(--shadow-pop);
+  font-size: var(--text-xs);
+  pointer-events: none;
+  transform: translate(-50%, -100%);
+  animation: rise 120ms var(--ease-out);
+}
+
+.chart-tip-title {
+  margin-bottom: 2px;
+  color: var(--text);
+  font-weight: 600;
+}
+
+.chart-tip-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--muted);
+}
+
+.chart-tip-row strong {
+  margin-left: auto;
+  padding-left: 12px;
+  color: var(--text);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.chart-swatch {
+  flex: none;
+  width: 9px;
+  height: 9px;
+  border-radius: 2px;
+}
+
+.chart-swatch.is-line {
+  width: 12px;
+  height: 3px;
+  border-radius: 2px;
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+  color: var(--muted);
+  font-size: var(--text-xs);
+}
+
+.legend li {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.legend strong {
+  color: var(--text);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.split-bar {
+  display: flex;
+  gap: 2px;
+  height: 10px;
+  overflow: hidden;
+  border-radius: 3px;
+}
+
+.split-seg {
+  min-width: 3px;
+  border-radius: 2px;
+}
+
+.split-empty {
+  flex: 1;
+  background: var(--sunken);
+}
+
+.sparkline {
+  width: 100%;
+  height: 32px;
+  overflow: visible;
+}
+
+.sparkline-line {
+  stroke: var(--brand);
+  stroke-width: 1.75;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+
+.sparkline-area {
+  fill: color-mix(in srgb, var(--brand) 10%, transparent);
+  stroke: none;
+}

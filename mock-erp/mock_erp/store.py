@@ -104,6 +104,23 @@ class Store:
         assert reg is not None
         return reg
 
+    def import_legacy(
+        self, data: dict[str, str], status: str, remarks: str, at: str, shareholders: list[dict]
+    ) -> Registration:
+        """Back-fill a historical record (demo data): created, finalised and stamped at `at`."""
+        reg = self.create(data)
+        with self._lock:
+            self._db.execute(
+                "UPDATE registrations SET status = ?, remarks = ?, created_at = ?, updated_at = ?"
+                " WHERE id = ?",
+                (status, remarks, at, at, reg.id),
+            )
+        for sh in shareholders:
+            self.add_shareholder(reg.id, sh)
+        imported = self.get(reg.id)
+        assert imported is not None
+        return imported
+
     def update(self, reg_id: int, data: dict[str, str]) -> None:
         with self._lock:
             self._db.execute(

@@ -3,11 +3,13 @@
 Run: `uvicorn api.main:app --port 8000`
 """
 
+import json
 import logging
 import os
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 from datetime import date
+from pathlib import Path
 from typing import Annotated, Any
 from uuid import UUID
 
@@ -29,6 +31,10 @@ from core.migrate import migrate
 log = logging.getLogger("api")
 
 MAX_UPLOAD_BYTES = 10 * 1024 * 1024
+SAMPLES_DIR = Path(docai.__file__).resolve().parent / "samples"
+SAMPLE_MANIFEST = {
+    s["file"]: s for s in json.loads((SAMPLES_DIR / "manifest.json").read_text(encoding="utf-8"))
+}
 
 
 def create_app(pool: Pool | None = None, today: date | None = None) -> FastAPI:
@@ -111,6 +117,29 @@ def create_app(pool: Pool | None = None, today: date | None = None) -> FastAPI:
             },
         }
 
+    @router.get("/documents/samples")
+    async def passport_samples() -> list[dict[str, str]]:
+        """Synthetic specimen passports, so the portal can be tried without a real document."""
+        return [
+            {
+                "file": s["file"],
+                "name": f"{s['given_names']} {s['surname']}".title(),
+                "scenario": s["scenario"],
+                "nationality": s["nationality"],
+            }
+            for s in SAMPLE_MANIFEST.values()
+        ]
+
+    @router.get("/documents/samples/{file}")
+    async def passport_sample(file: str) -> Response:
+        if file not in SAMPLE_MANIFEST:
+            raise HTTPException(404, "sample not found")
+        return Response(
+            (SAMPLES_DIR / file).read_bytes(),
+            media_type="image/png",
+            headers={"Cache-Control": "public, max-age=86400"},
+        )
+
     @router.get("/documents/{doc_id}/image")
     async def document_image(request: Request, doc_id: UUID) -> Response:
         async with pool_of(request).connection() as conn:
@@ -182,6 +211,26 @@ def create_app(pool: Pool | None = None, today: date | None = None) -> FastAPI:
     ) -> dict[str, Any]:
         async with pool_of(request).connection() as conn:
             return await queries.list_jobs(conn, limit)
+
+    @router.get("/overview")
+    async def overview(
+        request: Request, days: Annotated[int, Query(ge=1, le=90)] = 14
+    ) -> dict[str, Any]:
+        async with pool_of(request).connection() as conn:
+            return await queries.overview(conn, days)
+
+    @router.get("/robots")
+    async def robots(request: Request) -> dict[str, Any]:
+        async with pool_of(request).connection() as conn:
+            return await queries.robots(conn)
+
+    @router.get("/robots/{worker}/frame")
+    async def robot_frame(request: Request, worker: str) -> Response:
+        async with pool_of(request).connection() as conn:
+            frame = await queries.robot_frame(conn, worker)
+        if frame is None:
+            raise HTTPException(404, "no frame for this worker")
+        return Response(frame, media_type="image/jpeg", headers={"Cache-Control": "no-store"})
 
     @router.post("/jobs/{job_id}/retry", status_code=202)
     async def retry_job(request: Request, job_id: int) -> dict[str, str]:

@@ -54,8 +54,8 @@ export function RuleList({ results }: { results: RuleResult[] }) {
           <div className="rule-text">
             <span className="rule-message">{result.message}</span>
             <span className="rule-code mono">
-              {result.code}
-              {result.field && <> · {result.field}</>}
+              <span>{result.code}</span>
+              {result.field && <span title="Form field">{result.field}</span>}
             </span>
           </div>
         </li>

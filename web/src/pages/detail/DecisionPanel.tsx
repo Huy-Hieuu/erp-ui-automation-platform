@@ -12,9 +12,9 @@ interface DecisionPanelProps {
 }
 
 const WAITING_COPY: Partial<Record<ApplicationDetail['status'], string>> = {
-  submitted: 'The application was received and is waiting to be queued for ERP entry.',
-  queued_for_erp: 'A robot will enter this application into the ERP shortly.',
-  erp_entering: 'A robot is entering this application into the ERP right now.',
+  submitted: 'Received. Waiting to be queued for ERP entry.',
+  queued_for_erp: 'Waiting for a robot to enter it into the ERP.',
+  erp_entering: 'A robot is entering it into the ERP right now.',
 }
 
 export function DecisionPanel({ application, onDecide }: DecisionPanelProps) {
@@ -54,29 +54,30 @@ export function DecisionPanel({ application, onDecide }: DecisionPanelProps) {
   const queuedKind = decision?.decision ?? queued
 
   return (
-    <section className="card decision-panel" aria-labelledby="decision-title">
-      <header className="card-header">
-        <h2 id="decision-title" className="card-title">
+    <section className="card decision-panel" data-open={canDecide || undefined} aria-labelledby="decision-title">
+      <header className="decision-head">
+        <h2 id="decision-title" className="decision-title">
           <Icon name="gavel" />
           Registrar decision
         </h2>
-      </header>
-      <div className="card-body decision-body">
         {support && !isFinal && (
-          <div className="decision-hint">
-            <span className="muted">AI suggests</span>
+          <p className="decision-hint">
+            <span>AI suggests</span>
             <RecommendationChip recommendation={support.recommendation} />
-            <span className="muted">{formatPercent(support.confidence)}</span>
-          </div>
+            <span className="decision-hint-confidence">{formatPercent(support.confidence)} sure</span>
+          </p>
         )}
+      </header>
 
+      <div className="decision-body">
         {isFinal && decision && (
           <div className={`decision-outcome is-${decision.decision}`}>
-            <Icon name={decision.decision === 'approve' ? 'checkCircle' : 'xCircle'} size={22} />
-            <div>
+            <Icon name={decision.decision === 'approve' ? 'checkCircle' : 'xCircle'} size={20} />
+            <div className="decision-outcome-text">
               <p className="decision-outcome-title">{decision.decision === 'approve' ? 'Approved' : 'Rejected'}</p>
               <p className="decision-outcome-meta">
-                by {decision.decided_by} · <RelativeTime iso={decision.decided_at} />
+                <span>by {decision.decided_by}</span>
+                <RelativeTime iso={decision.decided_at} />
               </p>
               {decision.reason && <blockquote className="decision-reason-quote">{decision.reason}</blockquote>}
             </div>
@@ -89,29 +90,26 @@ export function DecisionPanel({ application, onDecide }: DecisionPanelProps) {
 
         {isQueued && (
           <div className="decision-queued" role="status">
-            <span className="spinner" />
+            <span className="dot is-live" aria-hidden="true" />
             <div>
-              <p className="decision-queued-title">
-                Decision queued{queuedKind && `: ${queuedKind}`}
-              </p>
-              <p className="decision-queued-text">A robot is recording it in the ERP. This page updates on its own.</p>
+              <p className="decision-queued-title">Decision queued{queuedKind && `: ${queuedKind}`}</p>
+              <p className="decision-queued-text">A robot is writing it into the ERP. This page updates on its own.</p>
             </div>
           </div>
         )}
 
         {WAITING_COPY[status] && (
           <div className="decision-status">
-            <Icon name="clock" />
-            <span>{WAITING_COPY[status]} Decisions open once the ERP record is verified.</span>
+            <Icon name="clock" size={15} />
+            <span>{WAITING_COPY[status]} You can decide once the ERP record is verified.</span>
           </div>
         )}
 
         {status === 'erp_failed' && (
           <div className="decision-status is-error">
-            <Icon name="alert" />
+            <Icon name="alert" size={15} />
             <span>
-              ERP entry failed, so there is nothing to decide yet. Retry the job from{' '}
-              <Link to="/robots">Robot operations</Link>.
+              ERP entry failed, so there is nothing to decide yet. Retry the job from <Link to="/robots">Robots</Link>.
             </span>
           </div>
         )}
@@ -127,7 +125,7 @@ export function DecisionPanel({ application, onDecide }: DecisionPanelProps) {
                 ref={reasonRef}
                 className="textarea"
                 data-testid="decision-reason"
-                placeholder="Explain the decision. Required for rejections; shared with the applicant."
+                placeholder="Shared with the applicant. Required to reject."
                 value={reason}
                 disabled={!canDecide}
                 aria-invalid={reasonMissing}
@@ -141,7 +139,7 @@ export function DecisionPanel({ application, onDecide }: DecisionPanelProps) {
             <div className="decision-actions">
               <button
                 type="button"
-                className="btn btn-danger"
+                className="btn btn-lg btn-danger"
                 data-testid="reject-button"
                 disabled={!canDecide}
                 onClick={() => void submit('reject')}
@@ -151,7 +149,7 @@ export function DecisionPanel({ application, onDecide }: DecisionPanelProps) {
               </button>
               <button
                 type="button"
-                className="btn btn-success"
+                className="btn btn-lg btn-success"
                 data-testid="approve-button"
                 disabled={!canDecide}
                 onClick={() => void submit('approve')}
@@ -165,7 +163,7 @@ export function DecisionPanel({ application, onDecide }: DecisionPanelProps) {
                 {error}
               </p>
             )}
-            <p className="decision-note">Signed as registrar.demo. The robot writes your decision into the ERP.</p>
+            <p className="decision-note">Signed as registrar.demo. A robot writes your decision into the ERP.</p>
           </>
         )}
       </div>

@@ -1,0 +1,71 @@
+.mrz {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  padding: 10px 12px;
+  overflow-x: auto;
+  border-radius: var(--radius);
+  background: var(--surface-2);
+  border: 1px solid var(--border-subtle);
+}
+
+.mrz-line {
+  display: flex;
+  color: var(--text);
+  font-size: 12.5px;
+  letter-spacing: 0.06em;
+  line-height: 1.7;
+  white-space: pre;
+}
+
+.mrz-line span {
+  display: inline-block;
+  width: 1.02ch;
+  text-align: center;
+}
+
+.mrz-fill {
+  color: var(--subtle);
+  opacity: 0.6;
+}
+
+.mrz-check {
+  border-radius: 2px;
+  font-weight: 600;
+}
+
+.mrz-check.is-ok {
+  background: var(--ok-soft);
+  color: var(--ok);
+  box-shadow: inset 0 -2px 0 var(--ok-fill);
+}
+
+.mrz-check.is-bad {
+  background: var(--fail-soft);
+  color: var(--fail);
+  box-shadow: inset 0 -2px 0 var(--fail-fill);
+}
+
+.mrz-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+  margin-top: 8px;
+  font-size: var(--text-xs);
+}
+
+.mrz-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.mrz-chip.is-ok {
+  color: var(--ok);
+}
+
+.mrz-chip.is-bad {
+  color: var(--fail);
+  font-weight: 600;
+}

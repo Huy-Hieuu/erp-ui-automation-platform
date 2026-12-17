@@ -13,6 +13,8 @@ from pathlib import Path
 
 import httpx
 
+from scripts import seed_history
+
 API = os.environ.get("API_URL", "http://localhost:8000") + "/api"
 SAMPLES = Path(__file__).resolve().parent.parent / "docai" / "samples"
 MANIFEST = {m["file"]: m for m in json.loads((SAMPLES / "manifest.json").read_text())}
@@ -75,7 +77,9 @@ def wait_until_settled(client: httpx.Client, ids: list[str], timeout: float = 60
 def main() -> None:
     with httpx.Client(timeout=60) as client:
         wait_for_api(client)
-        print("1. Customers apply through the portal API (passport OCR + rules + decision support)")
+        print("1. Back-filling two weeks of synthetic history for the dashboards")
+        seed_history.main()
+        print("2. Customers apply through the portal API (passport OCR + rules + decision support)")
         submitted: list[tuple[str, tuple[str, str] | None]] = []
         for name_en, name_ar, form, activities, capital, holders, action in APPLICATIONS:
             shareholders = []
@@ -103,11 +107,11 @@ def main() -> None:
             print(f"   {app['reference']}  {name_en}")
 
         print(
-            "2. Robots enter and verify every application in the ERP (watch http://localhost:8080/robots)"
+            "3. Robots enter and verify every application in the ERP (watch http://localhost:8080/robots)"
         )
         apps = wait_until_settled(client, [i for i, _ in submitted])
 
-        print("3. Registrar decisions are written back to the ERP by robots")
+        print("4. Registrar decisions are written back to the ERP by robots")
         for app, (_, action) in zip(apps, submitted, strict=True):
             if action and app["status"] == "in_review":
                 decision, reason = action

@@ -1,85 +1,18 @@
-/* Design tokens: the only place raw colors, sizes and shadows are defined. */
+/*
+ * Design tokens: the only place raw colors, sizes and shadows are defined.
+ *
+ * Identity: "registry ink". A cool paper ground, petrol-blue ink for the brand and for
+ * anything a robot is doing right now, and plain traffic-light semantics for outcomes.
+ * IBM Plex covers Latin, Arabic and mono with one design, so bilingual company names and
+ * machine-readable passport lines share the same voice.
+ */
 :root {
-  --font-sans: 'Inter', 'InterVariable', ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto,
-    'Helvetica Neue', Arial, sans-serif;
-  --font-arabic: 'Geeza Pro', 'Noto Naskh Arabic', 'Noto Sans Arabic', 'SF Arabic', 'Segoe UI', Tahoma, sans-serif;
-  --font-mono: ui-monospace, 'SF Mono', 'JetBrains Mono', 'Cascadia Code', Menlo, Consolas, monospace;
+  --font-sans: 'IBM Plex Sans Variable', 'IBM Plex Sans', ui-sans-serif, -apple-system, BlinkMacSystemFont,
+    'Segoe UI', sans-serif;
+  --font-arabic: 'IBM Plex Sans Arabic', 'Geeza Pro', 'Noto Sans Arabic', 'Segoe UI', Tahoma, sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
 
-  --gray-0: #ffffff;
-  --gray-25: #fcfcfd;
-  --gray-50: #f7f7f8;
-  --gray-100: #f1f1f3;
-  --gray-150: #e9e9ec;
-  --gray-200: #e1e1e5;
-  --gray-300: #cfcfd5;
-  --gray-400: #a0a0aa;
-  --gray-500: #71717c;
-  --gray-600: #52525c;
-  --gray-700: #3d3d45;
-  --gray-800: #26262c;
-  --gray-900: #17171b;
-
-  --accent-50: #eef0ff;
-  --accent-100: #e0e3ff;
-  --accent-200: #c6cbff;
-  --accent-400: #8189f5;
-  --accent-500: #5e63e8;
-  --accent-600: #4f46e5;
-  --accent-700: #4338ca;
-
-  --green-50: #ecfdf3;
-  --green-100: #d1fadf;
-  --green-500: #16a34a;
-  --green-600: #15803d;
-  --green-700: #166534;
-
-  --amber-50: #fffaeb;
-  --amber-100: #fef0c7;
-  --amber-500: #f59e0b;
-  --amber-600: #d97706;
-  --amber-700: #b45309;
-
-  --orange-50: #fff4ed;
-  --orange-100: #ffe6d5;
-  --orange-500: #f97316;
-  --orange-700: #c2410c;
-
-  --red-50: #fef3f2;
-  --red-100: #fee4e2;
-  --red-500: #ef4444;
-  --red-600: #dc2626;
-  --red-700: #b91c1c;
-
-  --blue-50: #eff6ff;
-  --blue-100: #dbeafe;
-  --blue-500: #3b82f6;
-  --blue-700: #1d4ed8;
-
-  --violet-50: #f5f3ff;
-  --violet-100: #ede9fe;
-  --violet-500: #8b5cf6;
-  --violet-700: #6d28d9;
-
-  /* Semantic */
-  --bg: var(--gray-50);
-  --surface: var(--gray-0);
-  --surface-muted: var(--gray-25);
-  --surface-sunken: var(--gray-100);
-  --border: var(--gray-200);
-  --border-subtle: var(--gray-150);
-  --border-strong: var(--gray-300);
-  --text: var(--gray-900);
-  --text-secondary: var(--gray-600);
-  --text-muted: var(--gray-500);
-  --text-subtle: var(--gray-400);
-  --accent: var(--accent-600);
-  --accent-hover: var(--accent-700);
-  --focus-ring: 0 0 0 3px color-mix(in srgb, var(--accent-500) 28%, transparent);
-
-  --success: var(--green-500);
-  --warning: var(--amber-500);
-  --danger: var(--red-500);
-
+  /* Type scale (px). Tool UI runs at 14; prose blocks step up to 15. */
   --text-2xs: 11px;
   --text-xs: 12px;
   --text-sm: 13px;
@@ -87,8 +20,9 @@
   --text-md: 15px;
   --text-lg: 17px;
   --text-xl: 20px;
-  --text-2xl: 24px;
-  --text-3xl: 30px;
+  --text-2xl: 26px;
+  --text-3xl: 34px;
+  --text-display: 44px;
 
   --space-1: 4px;
   --space-2: 8px;
@@ -99,19 +33,120 @@
   --space-8: 32px;
   --space-10: 40px;
   --space-12: 48px;
+  --space-16: 64px;
 
+  /* Radius follows hierarchy: panels > controls > marks. */
+  --radius-xs: 4px;
   --radius-sm: 6px;
   --radius: 8px;
   --radius-lg: 12px;
-  --radius-xl: 16px;
   --radius-full: 999px;
 
-  --shadow-xs: 0 1px 2px rgb(23 23 27 / 4%);
-  --shadow-sm: 0 1px 2px rgb(23 23 27 / 4%), 0 1px 3px rgb(23 23 27 / 6%);
-  --shadow-md: 0 2px 4px rgb(23 23 27 / 4%), 0 8px 24px -6px rgb(23 23 27 / 10%);
-  --shadow-lg: 0 4px 8px rgb(23 23 27 / 4%), 0 20px 48px -12px rgb(23 23 27 / 18%);
-
-  --nav-height: 56px;
-  --content-width: 1280px;
+  --sidebar-width: 248px;
+  --content-width: 1360px;
   --ease: cubic-bezier(0.2, 0, 0, 1);
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+
+  color-scheme: light;
+
+  --bg: #f2f4f6;
+  --surface: #ffffff;
+  --surface-2: #f7f9fa;
+  --sunken: #e9edf0;
+  --hover: #f0f3f5;
+  --border: #dce2e7;
+  --border-subtle: #e8ecef;
+  --border-strong: #c3ccd4;
+  --text: #0f1c26;
+  --text-2: #3e4c58;
+  --muted: #5e6b77;
+  --subtle: #8d99a4;
+  --inverse: #ffffff;
+
+  --brand: #0b6175;
+  --brand-strong: #084b5b;
+  --brand-fill: #0b6175;
+  --brand-soft: #e3f1f4;
+  --brand-line: #9fd0da;
+  --live: #0e8fa8;
+
+  --ok: #1a7f55;
+  --ok-fill: #23a06b;
+  --ok-soft: #e4f4ec;
+  --ok-line: #a9dbc3;
+  --warn: #9a5f00;
+  --warn-fill: #e3a02a;
+  --warn-soft: #fdf3de;
+  --warn-line: #efcd88;
+  --fail: #b83a3a;
+  --fail-fill: #d9534f;
+  --fail-soft: #fbe9e8;
+  --fail-line: #efb3af;
+  --info: #3559c7;
+  --info-fill: #5b7be0;
+  --info-soft: #e8edfb;
+  --info-line: #b9c8f3;
+
+  --chart-grid: #e4e9ed;
+  --chart-1: #0b6175;
+  --chart-2: #6fb7c6;
+  --chart-3: #23a06b;
+  --chart-4: #e3a02a;
+  --chart-5: #d9534f;
+
+  --shadow-panel: 0 1px 0 rgb(15 28 38 / 3%), 0 1px 2px rgb(15 28 38 / 4%);
+  --shadow-pop: 0 2px 4px rgb(15 28 38 / 6%), 0 12px 32px -8px rgb(15 28 38 / 18%);
+  --focus-ring: 0 0 0 2px var(--surface), 0 0 0 4px color-mix(in srgb, var(--brand) 60%, transparent);
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+
+  --bg: #091017;
+  --surface: #0e1820;
+  --surface-2: #111d27;
+  --sunken: #0a131a;
+  --hover: #15222c;
+  --border: #1f2d38;
+  --border-subtle: #18252f;
+  --border-strong: #2c3e4b;
+  --text: #e4ecf1;
+  --text-2: #b6c3cc;
+  --muted: #8797a4;
+  --subtle: #5f707d;
+  --inverse: #08131a;
+
+  --brand: #5cc8dd;
+  --brand-strong: #8fdbe9;
+  --brand-fill: #2a9bb2;
+  --brand-soft: rgb(92 200 221 / 11%);
+  --brand-line: rgb(92 200 221 / 34%);
+  --live: #5cc8dd;
+
+  --ok: #4fd396;
+  --ok-fill: #2fb37a;
+  --ok-soft: rgb(79 211 150 / 11%);
+  --ok-line: rgb(79 211 150 / 32%);
+  --warn: #f3bd5c;
+  --warn-fill: #e3a02a;
+  --warn-soft: rgb(243 189 92 / 11%);
+  --warn-line: rgb(243 189 92 / 32%);
+  --fail: #ff8a85;
+  --fail-fill: #e5605b;
+  --fail-soft: rgb(255 138 133 / 11%);
+  --fail-line: rgb(255 138 133 / 32%);
+  --info: #94adff;
+  --info-fill: #6f8ff0;
+  --info-soft: rgb(148 173 255 / 12%);
+  --info-line: rgb(148 173 255 / 32%);
+
+  --chart-grid: #1b2832;
+  --chart-1: #3fb0c7;
+  --chart-2: #1f5f6e;
+  --chart-3: #2fb37a;
+  --chart-4: #e3a02a;
+  --chart-5: #e5605b;
+
+  --shadow-panel: 0 0 0 1px rgb(0 0 0 / 0%);
+  --shadow-pop: 0 2px 6px rgb(0 0 0 / 30%), 0 16px 40px -8px rgb(0 0 0 / 55%);
 }

@@ -13,7 +13,10 @@ Document AI reads the passports, a rules engine and Claude check the application
 ![PostgreSQL 17](https://img.shields.io/badge/postgres-17-4169E1?logo=postgresql&logoColor=white)
 [![License: MIT](https://img.shields.io/badge/license-MIT-black.svg)](LICENSE)
 
-<img src="docs/images/review-queue.png" alt="Registrar review queue" width="900">
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/overview-dark.png">
+  <img src="docs/images/overview.png" alt="Registry Desk overview: pipeline, decisions per day, robot runs and recoveries, rule outcomes and OCR confidence" width="900">
+</picture>
 
 </div>
 
@@ -30,6 +33,7 @@ This project shows how to put a reliable, auditable automation layer on top of s
 5. **Playwright robots** enter the application into the ERP screen by screen, save, read every field back and confirm it matches.
 6. A registrar approves or rejects in the **review workspace**, and a robot writes the decision back into the ERP.
 
+An overview dashboard tracks throughput, rule outcomes and OCR confidence, and a live operations view shows what each robot is doing, step by step, with its latest masked screen.
 Everything runs locally with one command, against a deliberately hostile mock ERP.
 No cloud account or API key is needed.
 
@@ -152,21 +156,21 @@ sequenceDiagram
 <tr>
 <td><b>PII</b></td>
 <td>Passport data ends up in logs, error messages, screenshots, LLM prompts and test fixtures.</td>
-<td>A logging filter redacts MRZ lines, passport numbers, e-mails, dates and PII-named fields from every record (<a href="core/logging.py">core/logging.py</a>). Failure screenshots mask every input and table cell. The LLM gets ages and nationalities, never names or document numbers (<a href="llm/schema.py">llm/schema.py</a>). Audit details hold references and outcomes only. All sample passports are generated, for fictional states.</td>
+<td>A logging filter redacts MRZ lines, passport numbers, e-mails, dates and PII-named fields from every record (<a href="core/logging.py">core/logging.py</a>). Robot screenshots, both the failure shots and the live frames on the operations page, mask every form field and data-table cell before they leave the browser. The LLM gets ages and nationalities, never names or document numbers (<a href="llm/schema.py">llm/schema.py</a>). Audit details hold references and outcomes only. All sample passports are generated, for fictional states.</td>
 </tr>
 </table>
 
 ## Screenshots
 
-| Application detail | Robot operations |
+| Robot operations | Customer portal |
 | --- | --- |
-| <img src="docs/images/application-detail.png" alt="Application detail with document confidence, rule checks, AI decision support and robot timeline"> | <img src="docs/images/robot-operations.png" alt="Robot job queue"> |
-| Document fields with per-field confidence and check digits, rule results, advisory AI recommendation, robot step timeline and audit trail. | The write queue: attempts, leases, retries and failures across the robot pool. |
+| <img src="docs/images/robot-operations.png" alt="Four robots at work, each with its progress through search, create, read back, shareholders and verify, recent steps and latest screen"> | <img src="docs/images/customer-portal.png" alt="Customer portal shareholders step with the passport read by OCR, MRZ check digits and per-field confidence"> |
+| Each worker's current job, its progress through the flow, re-logins and retries as they happen, and the latest masked ERP screen. A timeline below shows every step of the last twelve minutes. | A four-step application. A passport photo, or one of the sample passports, fills in the shareholder, and every field shows where it came from and how sure the OCR is. |
 
-| Customer portal | Full review page |
+| Application detail | Review queue |
 | --- | --- |
-| <img src="docs/images/customer-portal.png" alt="Customer portal"> | <a href="docs/images/application-detail-full.png"><img src="docs/images/application-detail-full.png" alt="Full application review page" height="320"></a> |
-| Passport upload pre-fills the form, live company-name check. | Everything a registrar needs on one page. |
+| <img src="docs/images/application-detail.png" alt="Application detail with lifecycle, rule checks and the registrar decision panel"> | <img src="docs/images/review-queue-dark.png" alt="Review queue in dark mode"> |
+| Where the application is in its life, rule results, the passport evidence next to the form values, advisory AI suggestion, robot runs and audit trail. [Full page](docs/images/application-detail-full.png), [dark mode](docs/images/application-detail-dark.png). | Status filters, rule check summary, lowest OCR confidence and the AI suggestion for every application. Light and dark themes follow the system setting. |
 
 ## Quickstart
 
@@ -178,12 +182,13 @@ cd erp-ui-automation-platform
 make demo
 ```
 
-`make demo` builds and starts the stack, submits seven sample applications through the API and waits while the robots enter them into the ERP, then approves two, rejects one and waits for the write-back.
+`make demo` builds and starts the stack and back-fills two weeks of synthetic history for the dashboards.
+Then it submits seven sample applications through the API, waits while the robots enter them into the ERP, approves two, rejects one and waits for the write-back.
 The mock ERP runs with chaos switched on (random busy errors, slow commits and dropped sessions), so the robot timelines show real retries and re-logins.
 
 | Service | URL |
 | --- | --- |
-| Review workspace and portal | http://localhost:8080 |
+| Review workspace, and the customer portal at `/portal` | http://localhost:8080 |
 | API (OpenAPI docs) | http://localhost:8000/docs |
 | Legacy ERP (`clerk` / `clerk-demo-password`) | http://localhost:8100 |
 
@@ -213,8 +218,8 @@ cd web && npm run dev   # Vite on :5173, proxies /api to :8000
 ├── llm/              decision-support schema and providers: Anthropic, Azure Foundry, deterministic fake
 ├── mock-erp/         CorpReg 4.2, the hostile legacy ERP used as robot target (FastAPI + Jinja)
 ├── robots/           Playwright robots: selector layer, ERP client, idempotent flows, worker pool
-├── web/              React + TypeScript + Vite review workspace and customer portal
-├── scripts/          end-to-end demo and README screenshot capture
+├── web/              React + TypeScript + Vite: overview, review workspace, robot operations, customer portal
+├── scripts/          end-to-end demo, synthetic history, README screenshot capture
 ├── tests/            pytest: rules, MRZ/OCR, LLM, queue, API, robots under injected faults
 ├── infra/            Bicep for Azure Container Apps, Key Vault, PostgreSQL Flexible Server
 ├── .github/workflows CI (lint, tests, images, Bicep) and a manual-only deploy
@@ -242,7 +247,7 @@ The robot tests drive headless Chromium against the mock ERP with faults injecte
 | Decision write-back | slow commit on status change | status written once and verified |
 
 Other suites cover MRZ check digits and OCR-confusion repair, Tesseract accuracy on every sample image, the Azure adapter (mocked HTTP with polling), every rule family, Arabic normalisation and transliteration, structured-output parsing, concurrent `SKIP LOCKED` claims, backoff and leases, the append-only audit table, API idempotency and PII redaction.
-The web app has Vitest tests for the confidence bar, rule grouping, the decision panel and formatting.
+The web app has Vitest tests for the confidence bar, rule grouping, the decision panel, portal step validation, chart axes, robot progress and formatting.
 
 CI runs Ruff, pytest (with PostgreSQL 17, Tesseract and Chromium), the web lint, typecheck, tests and build, a Docker build of every image, and a Bicep build and lint.
 

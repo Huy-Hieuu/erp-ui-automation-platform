@@ -70,12 +70,23 @@ class Worker:
         self._context = None
         self._erp = None
 
+    async def heartbeat(self, job_id: int | None = None) -> None:
+        """Liveness for the operations view: which workers are up and what they hold."""
+        async with self.pool.connection() as conn:
+            await conn.execute(
+                "INSERT INTO robot_workers (worker, job_id) VALUES (%s, %s)"
+                " ON CONFLICT (worker) DO UPDATE SET heartbeat_at = now(), job_id = EXCLUDED.job_id",
+                (self.name, job_id),
+            )
+
     async def run_once(self) -> bool:
         """Claim and run at most one job. Returns False when the queue had nothing ready."""
         async with self.pool.connection() as conn:
             job = await queue.claim(conn, self.name)
         if job is None:
+            await self.heartbeat()
             return False
+        await self.heartbeat(job.id)
         ctx = JobContext(self.pool, job, self.name)
         log.info("claimed job", extra={"job_id": job.id, "kind": job.kind, "attempt": job.attempts})
         erp = await self._client()
@@ -87,6 +98,7 @@ class Worker:
             async with self.pool.connection() as conn:
                 await queue.complete(conn, job.id)
             log.info("job succeeded", extra={"job_id": job.id})
+        await self.heartbeat()
         return True
 
     async def _fail(self, ctx: JobContext, erp: ErpClient, exc: Exception) -> None:

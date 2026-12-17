@@ -1,36 +1,40 @@
-import type { DecisionSupport, Risk } from '../../api'
-import { Chip, RecommendationChip } from '../../components/Chip'
+import type { DecisionSupport, Recommendation, Risk } from '../../api'
 import { ConfidenceBar } from '../../components/ConfidenceBar'
 import { Icon } from '../../components/Icon'
-import type { Tone } from '../../lib/meta'
+import { RECOMMENDATION_META } from '../../lib/meta'
 
-const RISK_TONE: Record<Risk['severity'], Tone> = { low: 'neutral', medium: 'amber', high: 'red' }
+const RISK_ORDER: Record<Risk['severity'], number> = { high: 0, medium: 1, low: 2 }
+const VERDICT_COPY: Record<Recommendation, string> = {
+  approve: 'Approve',
+  reject: 'Reject',
+  request_info: 'Ask the applicant for more information',
+}
 
 export function DecisionSupportCard({ support }: { support: DecisionSupport | null }) {
+  const risks = support ? [...support.risks].sort((a, b) => RISK_ORDER[a.severity] - RISK_ORDER[b.severity]) : []
+
   return (
     <section className="card ai-card" aria-labelledby="ai-title">
       <header className="card-header">
         <h2 id="ai-title" className="card-title">
           <Icon name="sparkle" />
-          AI decision support
+          AI suggestion
         </h2>
-        {support && (
-          <span className="card-meta mono">
-            {support.provider} · {support.model}
-          </span>
-        )}
+        <span className="ai-advisory">Advisory only</span>
       </header>
 
       {support ? (
         <div className="card-body ai-body">
           <div className="ai-verdict">
-            <div className="ai-verdict-item">
-              <span className="ai-label">Recommendation</span>
-              <RecommendationChip recommendation={support.recommendation} />
+            <div className="ai-verdict-main">
+              <span className="ai-label">Suggests</span>
+              <span className="ai-recommendation" data-tone={RECOMMENDATION_META[support.recommendation].tone}>
+                {VERDICT_COPY[support.recommendation]}
+              </span>
             </div>
-            <div className="ai-verdict-item ai-verdict-confidence">
-              <span className="ai-label">Model confidence</span>
-              <ConfidenceBar value={support.confidence} label="Model confidence" />
+            <div className="ai-verdict-confidence">
+              <span className="ai-label">Confidence</span>
+              <ConfidenceBar value={support.confidence} label="Suggestion confidence" />
             </div>
           </div>
 
@@ -38,45 +42,37 @@ export function DecisionSupportCard({ support }: { support: DecisionSupport | nu
 
           <div className="ai-columns">
             <div className="ai-block">
-              <h3 className="ai-block-title">Name assessment</h3>
-              <ul className="ai-checks">
-                <AssessmentItem ok={support.name_assessment.english_name_ok} label="English name acceptable" />
-                <AssessmentItem
-                  ok={support.name_assessment.arabic_name_consistent}
-                  label="Arabic name consistent with English"
-                />
-              </ul>
-              {support.name_assessment.transliteration && (
-                <p className="ai-translit">
-                  <span className="muted">Transliteration</span>{' '}
-                  <span className="mono">{support.name_assessment.transliteration}</span>
-                </p>
-              )}
-              {support.name_assessment.notes && <p className="ai-notes">{support.name_assessment.notes}</p>}
-            </div>
-
-            <div className="ai-block">
               <h3 className="ai-block-title">Risks</h3>
-              {support.risks.length === 0 ? (
-                <p className="muted ai-none">No risks flagged.</p>
+              {risks.length === 0 ? (
+                <p className="ai-none">No risks flagged.</p>
               ) : (
                 <ul className="ai-risks">
-                  {support.risks.map((risk) => (
-                    <li key={risk.text}>
-                      <Chip tone={RISK_TONE[risk.severity]} size="sm">
-                        {risk.severity}
-                      </Chip>
+                  {risks.map((risk) => (
+                    <li key={risk.text} data-severity={risk.severity}>
+                      <span className="ai-severity">{risk.severity}</span>
                       <span>{risk.text}</span>
                     </li>
                   ))}
                 </ul>
               )}
             </div>
+
+            <div className="ai-block">
+              <h3 className="ai-block-title">Company name</h3>
+              <ul className="ai-checks">
+                <AssessmentItem ok={support.name_assessment.english_name_ok} label="English name acceptable" />
+                <AssessmentItem
+                  ok={support.name_assessment.arabic_name_consistent}
+                  label="Arabic name matches the English"
+                />
+              </ul>
+              {support.name_assessment.notes && <p className="ai-notes">{support.name_assessment.notes}</p>}
+            </div>
           </div>
 
           {support.questions_for_applicant.length > 0 && (
             <div className="ai-block">
-              <h3 className="ai-block-title">Questions for the applicant</h3>
+              <h3 className="ai-block-title">Questions to ask the applicant</h3>
               <ol className="ai-questions">
                 {support.questions_for_applicant.map((question) => (
                   <li key={question}>{question}</li>
@@ -85,16 +81,13 @@ export function DecisionSupportCard({ support }: { support: DecisionSupport | nu
             </div>
           )}
 
-          <p className="ai-advisory">
-            <Icon name="shield" size={14} />
-            Advisory only - registrar decides.
+          <p className="ai-footnote">
+            Generated by <span className="mono">{support.model}</span>. You make the decision; this is a second opinion.
           </p>
         </div>
       ) : (
         <div className="card-body">
-          <p className="muted">
-            No assessment yet. Decision support is generated after the robot has entered and verified the application.
-          </p>
+          <p className="muted">No suggestion yet. It is generated once the robot has entered and verified the application.</p>
         </div>
       )}
     </section>
@@ -104,8 +97,9 @@ export function DecisionSupportCard({ support }: { support: DecisionSupport | nu
 function AssessmentItem({ ok, label }: { ok: boolean; label: string }) {
   return (
     <li className={ok ? 'is-ok' : 'is-bad'}>
-      <Icon name={ok ? 'checkCircle' : 'xCircle'} size={15} strokeWidth={2} />
-      {label}
+      <Icon name={ok ? 'check' : 'x'} size={14} strokeWidth={2.5} />
+      <span>{label}</span>
+      <span className="visually-hidden">{ok ? ': yes' : ': no'}</span>
     </li>
   )
 }

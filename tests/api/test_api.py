@@ -130,3 +130,57 @@ async def test_passport_upload_prefills_application(client: httpx.AsyncClient) -
     assert suggested["full_name"] == f"{sample['given_names']} {sample['surname']}"
     image = await client.get(f"/api/documents/{resp.json()['document_id']}/image")
     assert image.status_code == 200 and image.headers["content-type"] == "image/png"
+
+
+async def test_overview_counts_submissions_and_rule_outcomes(client: httpx.AsyncClient) -> None:
+    await client.post("/api/applications", json=body())
+    overview = (await client.get("/api/overview?days=7")).json()
+    assert overview["days"] == 7 and len(overview["daily"]) == 7
+    assert overview["kpis"]["submitted"] == 1
+    assert overview["status_counts"] == {"queued_for_erp": 1}
+    assert sum(sum(c.values()) for c in overview["rules"].values()) > 0
+    assert [a["action"] for a in overview["activity"]] == ["application.submitted"]
+    assert (await client.get("/api/overview?days=0")).status_code == 422
+
+
+async def test_robots_show_live_worker_with_masked_frame(
+    client: httpx.AsyncClient, db: Pool
+) -> None:
+    await client.post("/api/applications", json=body())
+    async with db.connection() as conn:
+        job = await (await conn.execute("SELECT id FROM jobs")).fetchone()
+        assert job is not None
+        await conn.execute(
+            "INSERT INTO robot_steps (job_id, attempt, worker, step, outcome, duration_ms)"
+            " VALUES (%s, 1, 'robot-2', 'find_existing', 'ok', 400),"
+            " (%s, 1, 'robot-2', 'create', 'retry', 900)",
+            (job["id"], job["id"]),
+        )
+        await conn.execute(
+            "INSERT INTO robot_workers (worker, job_id, frame, frame_step, frame_at)"
+            " VALUES ('robot-2', %s, %s, 'create', now()), ('robot-10', NULL, NULL, NULL, NULL)",
+            (job["id"], b"\xff\xd8jpeg"),
+        )
+
+    pool = (await client.get("/api/robots")).json()
+    assert [w["name"] for w in pool["workers"]] == ["robot-2", "robot-10"]
+    busy, idle = pool["workers"]
+    assert busy["online"] and busy["busy"] and busy["frame_step"] == "create"
+    assert [s["step"] for s in busy["steps"]] == ["find_existing", "create"]
+    assert busy["stats"]["recoveries"] == 1
+    assert idle["online"] and not idle["busy"] and idle["frame_at"] is None
+    assert len(pool["timeline"]["steps"]) == 2
+    assert pool["timeline"]["jobs"][str(job["id"])]["reference"].startswith("APP-")
+
+    frame = await client.get("/api/robots/robot-2/frame")
+    assert frame.status_code == 200 and frame.headers["content-type"] == "image/jpeg"
+    assert frame.content == b"\xff\xd8jpeg"
+    assert (await client.get("/api/robots/robot-10/frame")).status_code == 404
+
+
+async def test_sample_passports_are_listed_and_served(client: httpx.AsyncClient) -> None:
+    samples = (await client.get("/api/documents/samples")).json()
+    assert samples and {"file", "name", "scenario", "nationality"} <= samples[0].keys()
+    image = await client.get(f"/api/documents/samples/{samples[0]['file']}")
+    assert image.status_code == 200 and image.content.startswith(b"\x89PNG")
+    assert (await client.get("/api/documents/samples/manifest.json")).status_code == 404
