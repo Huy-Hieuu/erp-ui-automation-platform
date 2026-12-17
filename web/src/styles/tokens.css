@@ -74,10 +74,10 @@
   --ok-fill: #23a06b;
   --ok-soft: #e4f4ec;
   --ok-line: #a9dbc3;
-  --warn: #9a5f00;
-  --warn-fill: #e3a02a;
-  --warn-soft: #fdf3de;
-  --warn-line: #efcd88;
+  --warn: #6d4db2;
+  --warn-fill: #9470cf;
+  --warn-soft: #f1ebfa;
+  --warn-line: #cfbce9;
   --fail: #b83a3a;
   --fail-fill: #d9534f;
   --fail-soft: #fbe9e8;
@@ -91,7 +91,7 @@
   --chart-1: #0b6175;
   --chart-2: #6fb7c6;
   --chart-3: #23a06b;
-  --chart-4: #e3a02a;
+  --chart-4: #9470cf;
   --chart-5: #d9534f;
 
   --shadow-panel: 0 1px 0 rgb(15 28 38 / 3%), 0 1px 2px rgb(15 28 38 / 4%);
@@ -127,10 +127,10 @@
   --ok-fill: #2fb37a;
   --ok-soft: rgb(79 211 150 / 11%);
   --ok-line: rgb(79 211 150 / 32%);
-  --warn: #f3bd5c;
-  --warn-fill: #e3a02a;
-  --warn-soft: rgb(243 189 92 / 11%);
-  --warn-line: rgb(243 189 92 / 32%);
+  --warn: #c6a5f3;
+  --warn-fill: #9470cf;
+  --warn-soft: rgb(198 165 243 / 11%);
+  --warn-line: rgb(198 165 243 / 32%);
   --fail: #ff8a85;
   --fail-fill: #e5605b;
   --fail-soft: rgb(255 138 133 / 11%);
@@ -144,7 +144,7 @@
   --chart-1: #3fb0c7;
   --chart-2: #1f5f6e;
   --chart-3: #2fb37a;
-  --chart-4: #e3a02a;
+  --chart-4: #9470cf;
   --chart-5: #e5605b;
 
   --shadow-panel: 0 0 0 1px rgb(0 0 0 / 0%);
